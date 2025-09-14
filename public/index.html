@@ -1,0 +1,53 @@
+<!DOCTYPE html> <!-- Déclare HTML5 -->
+<html> <!-- Début du document -->
+<head> <!-- En-tête -->
+  <meta charset="utf-8"> <!-- Encodage -->
+  <title>Chat</title> <!-- Titre -->
+  <script src="/socket.io/socket.io.js"></script> <!-- Client Socket.IO -->
+  <style> <!-- Styles -->
+    body { font-family: system-ui; margin: 20px; } /* Police + marges */
+    #msgs { list-style: none; padding: 0; } /* Liste sans puces */
+    #msgs li { margin: .3rem 0; } /* Espacement des messages */
+    #wrap { display: flex; gap: .5rem; } /* Ligne input+bouton */
+    #txt { flex: 1; } /* Input prend la largeur dispo */
+  </style> <!-- Fin styles -->
+</head> <!-- Fin en-tête -->
+<body> <!-- Corps -->
+
+  <ul id="msgs"></ul> <!-- Liste des messages -->
+
+  <div id="wrap"> <!-- Barre de saisie -->
+    <input id="txt" placeholder="message..." autocomplete="off"> <!-- Champ texte -->
+    <button id="send">Envoyer</button> <!-- Bouton -->
+  </div> <!-- Fin barre de saisie -->
+
+  <script> // Début JS
+    const socket = io(); // Connexion Socket.IO
+    const msgs = document.getElementById("msgs"); // <ul> des messages
+    const txt  = document.getElementById("txt"); // Input
+    const send = document.getElementById("send"); // Bouton
+
+    function add(m) { // Ajoute un message
+      const li = document.createElement("li"); // Crée <li>
+      li.textContent = m; // Texte du message
+      msgs.appendChild(li); // Insère dans la liste
+      window.scrollTo(0, document.body.scrollHeight); // Scroll en bas
+    } // Fin add
+
+    send.onclick = () => { // Clic envoyer
+      const v = txt.value.trim(); // Lit le texte
+      if (!v) return; // Ignore vide
+      socket.emit("chat:msg", v); // Envoie au serveur
+      txt.value = ""; // Efface
+      txt.focus(); // Focus input
+    }; // Fin handler
+
+    txt.addEventListener("keydown", e => { // Touche pressée
+      if (e.key === "Enter") send.click(); // Enter = envoyer
+    }); // Fin écouteur
+
+    socket.on("chat:msg", ({ id, txt }) => add(`[${id}] ${txt}`)); // Affiche message reçu
+  </script> <!-- Fin JS -->
+
+</body> <!-- Fin corps -->
+</html> <!-- Fin document -->
